@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import MembershipPlans from './MembershipPlans.jsx'
 
 const features = [
   ['Discover', 'Explore approved Elite Listers and the services they offer.'],
@@ -65,11 +66,7 @@ export default function HomePage() {
           <h2>Choose your<br /><em>membership.</em></h2>
           <p className="ge-muted">Membership gives access to the member experience, Elite Lister discovery and the platform feed. Payment activation will follow before public launch.</p>
         </div>
-        <div className="ge-price-grid">
-          <article><span>DAILY</span><strong>R39</strong><small>Short-term access</small></article>
-          <article><span>WEEKLY</span><strong>R99</strong><small>One week of access</small></article>
-          <article className="ge-price-featured"><span>MONTHLY</span><strong>R159</strong><small>Our monthly option</small></article>
-        </div>
+        <MembershipPlans />
       </section>
 
       <section className="ge-listers" id="listers">
