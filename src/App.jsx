@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Link, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import { supabase } from './lib/supabase'
 import HomePage from './HomePage.jsx'
+import MembershipPlans from './MembershipPlans.jsx'
 
 /* ───── styles object (inline CSS to keep single-file) ───── */
 const S = {
@@ -44,6 +45,7 @@ function AuthPages() {
       if (mode === 'login') {
         const { error } = await supabase.auth.signInWithPassword({ email, password })
         if (error) throw error
+        navigate('/feed')
       } else {
         const { error } = await supabase.auth.signUp({ email, password })
         if (error) throw error
@@ -75,70 +77,81 @@ function AuthPages() {
 /* ───── Protected Shell ───── */
 function AppShell() {
   const [user, setUser] = useState(null)
-  const [role, setRole] = useState('member')  // member | lister | admin
-  const [adminMode, setAdminMode] = useState(false)
+  const [adminUser, setAdminUser] = useState(null)
+  const [previewRole, setPreviewRole] = useState('member')
+  const [loading, setLoading] = useState(true)
   const navigate = useNavigate()
   const location = useLocation()
 
   useEffect(() => {
+    let active = true
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session?.user) { setUser(session.user) } else { navigate('/login') }
+      if (!active) return
+      if (session?.user) setUser(session.user)
+      else navigate('/login', { replace: true })
+      setLoading(false)
     })
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_ev, s) => {
-      if (s?.user) { setUser(s.user) } else { navigate('/login') }
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) setUser(session.user)
+      else { setUser(null); setAdminUser(null); navigate('/login', { replace: true }) }
     })
-    return () => subscription.unsubscribe()
+    return () => { active = false; subscription.unsubscribe() }
   }, [navigate])
 
   useEffect(() => {
     if (!user) return
-    ;(async () => {
-      try {
-        const { data } = await supabase.from('admin_users').select('active').eq('user_id', user.id).maybeSingle()
-        setRole(data?.active ? 'admin' : 'member')
-      } catch { setRole('member') }
-    })()
+    let active = true
+    supabase.from('admin_users').select('id,email,role,is_active')
+      .eq('auth_provider_subject', user.id).eq('is_active', true).maybeSingle()
+      .then(({ data, error }) => {
+        if (!active) return
+        setAdminUser(error ? null : data)
+      })
+    return () => { active = false }
   }, [user])
 
-  function handleSignOut() {
-    supabase.auth.signOut().then(() => navigate('/login'))
+  async function handleSignOut() {
+    await supabase.auth.signOut()
+    navigate('/login', { replace: true })
   }
 
-  const showAdmin = role === 'admin' || adminMode
-
+  if (loading) return <div style={{ ...S.page, padding: '4rem', textAlign: 'center' }}>Loading secure session…</div>
+  if (!user) return <Navigate to="/login" replace />
+  const isOwner = adminUser?.is_active && adminUser?.role === 'owner'
   const navItems = [
     { path: '/feed', label: 'Elite Feed' },
     { path: '/discover', label: 'Discover Listers' },
     { path: '/member', label: 'Member Dashboard' },
-    ...(role === 'admin' || adminMode ? [{ path: '/admin', label: 'Admin Dashboard' }] : []),
+    ...(isOwner ? [{ path: '/lister', label: 'Lister Preview' }, { path: '/admin', label: 'Admin Dashboard' }] : []),
   ]
 
   return (
     <div style={S.page}>
-      <header style={S.hdr}>
+      <header style={{ ...S.hdr, flexWrap: 'wrap' }}>
         <Link to="/feed" style={S.logo}>GOLDEN ELITE</Link>
-        <nav style={S.nav}>
-          {navItems.map(n => (
-            <Link key={n.path} to={n.path} style={{ ...S.navLink, ...(location.pathname === n.path ? { color: '#d4af37' } : {}) }}>{n.label}</Link>
-          ))}
-          {showAdmin && role !== 'admin' && (
-            <button style={S.adminToggle} onClick={() => setAdminMode(!adminMode)}>
-              {adminMode ? 'Leave Preview' : 'Admin Preview'}
-            </button>
-          )}
-          <span style={{ ...S.roleBadge, marginRight: '0.5rem' }}>{role === 'admin' ? 'Admin' : role === 'lister' ? 'Lister' : 'Member'}</span>
+        <nav style={{ ...S.nav, flexWrap: 'wrap' }}>
+          {navItems.map(n => <Link key={n.path} to={n.path} style={{ ...S.navLink, ...(location.pathname === n.path ? { color: '#d4af37' } : {}) }}>{n.label}</Link>)}
+          <span style={S.roleBadge}>{isOwner ? 'OWNER TEST ACCESS' : 'MEMBER'}</span>
           <button style={S.btnOut} onClick={handleSignOut}>Sign Out</button>
         </nav>
       </header>
+      {isOwner && <div style={{ ...S.section, marginTop: '1rem', marginBottom: 0 }}>
+        <div style={{ ...S.card, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+          <div><strong style={{ color: '#d4af37' }}>Master test login</strong><p style={S.p}>Switch the interface preview. Real database permissions remain tied to your owner account.</p></div>
+          <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap' }}>
+            {['member', 'lister', 'admin'].map(r => <button key={r} style={previewRole === r ? S.btn : S.btnOut} onClick={() => setPreviewRole(r)}>{r[0].toUpperCase() + r.slice(1)} view</button>)}
+          </div>
+        </div>
+      </div>}
       <Routes>
         <Route path="/feed" element={<FeedPage />} />
         <Route path="/discover" element={<DiscoverPage />} />
         <Route path="/lister/:id" element={<ListerProfilePage />} />
         <Route path="/member" element={<MemberDashboard />} />
-        <Route path="/lister" element={<ListerDashboard />} />
-        <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/lister" element={isOwner && previewRole === 'lister' ? <ListerDashboard preview /> : <AccessDenied />} />
+        <Route path="/admin" element={isOwner && previewRole === 'admin' ? <AdminDashboard /> : <AccessDenied />} />
         <Route path="/red-door" element={<ComingSoonPage title="Red Door Room" />} />
-        <Route path="*" element={<Navigate to="/feed" />} />
+        <Route path="*" element={<Navigate to="/feed" replace />} />
       </Routes>
       <footer style={S.footer}>&copy; {new Date().getFullYear()} GOLDEN ELITE — Private Platform</footer>
     </div>
@@ -147,18 +160,35 @@ function AppShell() {
 
 /* ───── Pages ───── */
 function FeedPage() {
+  const [posts, setPosts] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [blocked, setBlocked] = useState(false)
+  useEffect(() => {
+    let active = true
+    supabase.from('elite_feed_posts').select('id,title,body,post_type,published_at')
+      .eq('is_published', true).order('published_at', { ascending: false }).limit(30)
+      .then(({ data, error }) => {
+        if (!active) return
+        if (error) setBlocked(true)
+        else setPosts(data || [])
+        setLoading(false)
+      })
+    return () => { active = false }
+  }, [])
   return (
     <div style={S.section}>
       <h1 style={S.h1}>Elite Feed</h1>
-      <div style={S.card}>
-        <p style={S.p}>Welcome to your Elite Feed. Browse exclusive content and connect with the community.</p>
-        <p style={{ ...S.p, marginTop: '0.5rem', fontStyle: 'italic' }}>No content available yet.</p>
-      </div>
-      <div style={S.comingSoon}>
-        <h2 style={S.h2}>Red Door Room</h2>
-        <p style={{ color: '#666' }}>COMING SOON</p>
-        <p style={S.p}>A premium experience is on its way. Stay tuned.</p>
-      </div>
+      <p style={S.p}>Posts and articles published by approved Elite Listers.</p>
+      {loading && <div style={S.card}>Loading feed…</div>}
+      {blocked && <div style={S.card}><p style={S.p}>Feed access is restricted until your account has the required active membership.</p></div>}
+      {!loading && !blocked && posts.length === 0 && <div style={S.card}><p style={S.p}>Your feed is ready. Published posts will appear here when available.</p></div>}
+      {posts.map(post => <article key={post.id} style={S.card}>
+        <span style={S.roleBadge}>{(post.post_type || 'POST').toUpperCase()}</span>
+        {post.title && <h2 style={{ ...S.h2, marginTop: '.7rem' }}>{post.title}</h2>}
+        <p style={{ ...S.p, whiteSpace: 'pre-wrap' }}>{post.body}</p>
+        <small style={{ color: '#777' }}>{post.published_at ? new Date(post.published_at).toLocaleDateString('en-ZA') : ''}</small>
+      </article>)}
+      <div style={S.comingSoon}><h2 style={S.h2}>Red Door Room</h2><p style={S.p}>VVIP • Coming soon</p></div>
     </div>
   )
 }
@@ -193,44 +223,74 @@ function MemberDashboard() {
     <div style={S.section}>
       <h1 style={S.h1}>Member Dashboard</h1>
       <div style={S.card}>
-        <h2 style={S.h2}>Membership Prices</h2>
-        <div style={S.grid}>
-          <div style={S.priceCard}><p style={{ color: '#888', fontSize: '0.8rem' }}>Daily</p><p style={S.price}>R39</p></div>
-          <div style={S.priceCard}><p style={{ color: '#888', fontSize: '0.8rem' }}>Weekly</p><p style={S.price}>R99</p></div>
-          <div style={S.priceCard}><p style={{ color: '#888', fontSize: '0.8rem' }}>Monthly</p><p style={S.price}>R159</p></div>
-          <div style={S.priceCard}><p style={{ color: '#888', fontSize: '0.8rem' }}>Yearly</p><p style={S.price}>R1,359</p></div>
-        </div>
+        <h2 style={S.h2}>Membership options</h2>
+        <p style={S.p}>The daily plan has been cancelled. Only the weekly and monthly options are shown. Payments are not activated in this preview.</p>
+        <MembershipPlans />
       </div>
     </div>
   )
 }
 
-function ListerDashboard() {
+function ListerDashboard({ preview = false }) {
   return (
- <div style={S.section}>
- <h1 style={S.h1}>Lister Dashboard</h1>
- <div style={S.card}>
- <h2 style={S.h2}>Lister Fee Information (Display Only)</h2>
- <div style={S.grid}>
- <div style={S.priceCard}><p style={{ color: '#888', fontSize: '0.8rem' }}>Content-only</p><p style={S.price}>Free</p><p style={{ color: '#666', fontSize: '0.75rem' }}>Content-only free</p></div>
- <div style={S.priceCard}><p style={{ color: '#888', fontSize: '0.8rem' }}>Service Lister</p><p style={S.price}>R200/mo</p><p style={{ color: '#666', fontSize: '0.75rem' }}>First month free</p></div>
- <div style={S.priceCard}><p style={{ color: '#888', fontSize: '0.8rem' }}>Services + Content</p><p style={S.price}>R200/mo</p></div>
- </div>
- </div>
- </div>
+    <div style={S.section}>
+      <h1 style={S.h1}>Elite Lister Dashboard</h1>
+      {preview && <p style={S.p}>Owner-only preview. This does not grant publishing permissions to another account.</p>}
+      <div style={S.card}>
+        <h2 style={S.h2}>Your listing journey</h2>
+        <p style={S.p}>Manage your profile, posts, enquiries and eligible content from one private dashboard.</p>
+        <div style={S.grid}>
+          <div style={S.priceCard}><p style={S.p}>Introductory period</p><p style={S.price}>2 months free</p></div>
+          <div style={S.priceCard}><p style={S.p}>Thereafter</p><p style={S.price}>R200 / month</p></div>
+        </div>
+        <p style={S.p}>Applications, age checks, identity verification and approval are required before publication. Payment actions are not enabled in this preview.</p>
+      </div>
+    </div>
   )
 }
 
 function AdminDashboard() {
+  const [applications, setApplications] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    let active = true
+    supabase.from('creator_applications')
+      .select('id,display_name,contact_email,city,status,identity_verification_status,age_verification_status,submitted_at')
+      .order('submitted_at', { ascending: false }).limit(50)
+      .then(({ data, error }) => {
+        if (!active) return
+        if (error) setError(error.message)
+        else setApplications(data || [])
+        setLoading(false)
+      })
+    return () => { active = false }
+  }, [])
   return (
- <div style={S.section}>
- <h1 style={S.h1}>Admin Dashboard</h1>
- <div style={S.card}>
- <p style={S.p}>Admin controls panel. User management and platform settings will appear here.</p>
- <p style={{ ...S.p, fontStyle: 'italic', marginTop: '0.5rem' }}>No data available yet.</p>
- </div>
- </div>
+    <div style={S.section}>
+      <h1 style={S.h1}>Admin Dashboard</h1>
+      <p style={S.p}>Owner-only control panel. Application review is read-only in this first preview.</p>
+      <div style={S.grid}>
+        <div style={S.priceCard}><p style={S.p}>Applications</p><p style={S.price}>{applications.length}</p></div>
+        <div style={S.priceCard}><p style={S.p}>Pending</p><p style={S.price}>{applications.filter(a => a.status === 'pending').length}</p></div>
+        <div style={S.priceCard}><p style={S.p}>Approved</p><p style={S.price}>{applications.filter(a => a.status === 'approved').length}</p></div>
+      </div>
+      <h2 style={S.h2}>Lister applications</h2>
+      {loading && <div style={S.card}>Loading applications…</div>}
+      {error && <div style={S.card}><p style={S.p}>Could not load applications: {error}</p></div>}
+      {!loading && !error && applications.length === 0 && <div style={S.card}><p style={S.p}>No applications found.</p></div>}
+      {applications.map(a => <article key={a.id} style={S.card}>
+        <strong style={{ color: '#d4af37' }}>{a.display_name}</strong>
+        <p style={S.p}>{a.city} • {a.contact_email}</p>
+        <p style={S.p}>Status: {a.status} • Identity: {a.identity_verification_status} • Age: {a.age_verification_status}</p>
+        <small style={{ color: '#777' }}>{a.submitted_at ? new Date(a.submitted_at).toLocaleString('en-ZA') : ''}</small>
+      </article>)}
+    </div>
   )
+}
+
+function AccessDenied() {
+  return <div style={S.section}><h1 style={S.h1}>Access restricted</h1><div style={S.card}><p style={S.p}>This page requires the matching verified account permissions. The master preview changes the interface only; it never bypasses database security.</p></div></div>
 }
 
 function ComingSoonPage({ title }) {
