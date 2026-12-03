@@ -151,3 +151,27 @@ button {
 .ge-footer{border-top:1px solid #29261f;padding:32px 38px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;color:#827d73;font-size:10px}
 .ge-footer small{width:100%;color:#68645c}
 @media(max-width:760px){.ge-nav{height:auto;min-height:72px;padding:15px 20px;gap:14px;flex-wrap:wrap}.ge-nav nav{order:3;width:100%;justify-content:space-between;gap:12px;padding-top:8px}.ge-nav nav a{font-size:10px}.ge-hero{min-height:0;padding:75px 25px 65px;grid-template-columns:1fr;gap:35px}.ge-hero-panel{min-height:230px}.ge-section{padding:75px 25px}.ge-feature-grid{grid-template-columns:1fr}.ge-membership{padding:75px 25px;grid-template-columns:1fr;gap:35px}.ge-price-grid{grid-template-columns:1fr}.ge-price-grid article{min-height:0}.ge-listers{padding:75px 25px}.ge-red-door{margin:0 20px 65px;padding:50px 15px}.ge-footer{padding:28px 22px;flex-direction:column;align-items:flex-start}}
+
+
+/* Public login gateway */
+.ge-gateway{min-height:100vh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 38%,#17130c 0%,#090909 52%);color:#eee9dd}
+.ge-gateway-nav{width:100%;max-width:none;padding:22px max(24px,calc((100vw - 1160px)/2));height:78px}
+.ge-nav-note{font-size:9px;letter-spacing:.25em;color:#827967}
+.ge-gateway-hero{width:min(920px,100%);margin:auto;padding:90px 28px 80px;text-align:center;position:relative}
+.ge-gateway-glow{position:absolute;z-index:0;pointer-events:none;width:520px;height:520px;max-width:90vw;left:50%;top:0;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,rgba(190,151,83,.13),transparent 68%)}
+.ge-gateway-hero>*:not(.ge-gateway-glow){position:relative;z-index:1}
+.ge-gateway-hero>.ge-eyebrow{margin-bottom:24px}
+.ge-gateway-hero h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(42px,7vw,76px);font-weight:400;line-height:1.08;letter-spacing:-.035em;margin:0 0 18px}
+.ge-gateway-hero h1 em{font-style:normal;color:#c9a96a}
+.ge-gateway-lead{max-width:540px;margin:0 auto;color:#aaa59a;font-size:14px;line-height:1.8}
+.ge-login-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:48px auto 25px;max-width:760px;text-align:left}
+.ge-login-card{min-height:220px;padding:28px;border:1px solid #403522;background:linear-gradient(145deg,rgba(29,25,18,.92),rgba(13,13,12,.96));display:flex;flex-direction:column;transition:border-color .2s,transform .2s,background .2s}
+.ge-login-card:hover{border-color:#c9a96a;background:#1b170f;transform:translateY(-3px)}
+.ge-login-kicker{font-size:9px;letter-spacing:.2em;color:#a58c5e;margin-bottom:25px}
+.ge-login-card strong{font-family:Georgia,serif;font-size:27px;font-weight:400;color:#eee5d1}
+.ge-login-description{font-size:12px;line-height:1.8;color:#9e988c;margin-top:9px;max-width:260px}
+.ge-login-action{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:24px;font-size:9px;letter-spacing:.2em;color:#c9a96a}
+.ge-login-action b{font-size:18px;font-weight:400}
+.ge-gateway-note{font-size:10px;color:#777268;letter-spacing:.04em}
+.ge-gateway-footer{width:100%;padding:22px 28px;border-top:1px solid #24211b;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:#716b60;font-size:9px;letter-spacing:.12em}
+@media(max-width:620px){.ge-gateway-nav{padding:16px 20px}.ge-gateway-hero{padding:76px 22px 65px}.ge-login-options{grid-template-columns:1fr;gap:12px;margin-top:36px}.ge-login-card{min-height:190px;padding:24px}.ge-gateway-footer{flex-direction:column;align-items:center;text-align:center}}
