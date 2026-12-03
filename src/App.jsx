@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Link, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import { supabase } from './lib/supabase'
+import HomePage from './HomePage.jsx'
 
 /* ───── styles object (inline CSS to keep single-file) ───── */
 const S = {
@@ -54,20 +55,20 @@ function AuthPages() {
   }
 
   return (
-    &lt;div style={{ ...S.page, display: 'flex', alignItems: 'center', justifyContent: 'center' }}&gt;
-      &lt;div style={{ ...S.card, width: 380, maxWidth: '90vw' }}&gt;
-        &lt;h1 style={{ ...S.h1, textAlign: 'center', marginBottom: '1.5rem' }}&gt;GOLDEN ELITE&lt;/h1&gt;
-        &lt;button style={{ ...S.btnOut, width: '100%', marginBottom: '1rem' }} onClick={() =&gt; setMode(mode === 'login' ? 'signup' : 'login')}&gt;
+    <div style={{ ...S.page, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ ...S.card, width: 380, maxWidth: '90vw' }}>
+        <h1 style={{ ...S.h1, textAlign: 'center', marginBottom: '1.5rem' }}>GOLDEN ELITE</h1>
+        <button style={{ ...S.btnOut, width: '100%', marginBottom: '1rem' }} onClick={() => setMode(mode === 'login' ? 'signup' : 'login')}>
           {mode === 'login' ? 'Create an account' : 'Already have an account? Sign in'}
-        &lt;/button&gt;
-        &lt;form onSubmit={handleAuth}&gt;
-          &lt;input style={S.input} type="email" placeholder="Email" value={email} onChange={e =&gt; setEmail(e.target.value)} required /&gt;
-          &lt;input style={S.input} type="password" placeholder="Password" value={password} onChange={e =&gt; setPassword(e.target.value)} required /&gt;
-          &lt;button style={{ ...S.btn, width: '100%' }} disabled={loading}&gt;{loading ? 'Loading...' : mode === 'login' ? 'Sign In' : 'Sign Up'}&lt;/button&gt;
-        &lt;/form&gt;
-        {error &amp;&amp; &lt;p style={{ color: '#e74c3c', fontSize: '0.85rem', marginTop: '1rem', textAlign: 'center' }}&gt;{error}&lt;/p&gt;}
-      &lt;/div&gt;
-    &lt;/div&gt;
+        </button>
+        <form onSubmit={handleAuth}>
+          <input style={S.input} type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required />
+          <input style={S.input} type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} required />
+          <button style={{ ...S.btn, width: '100%' }} disabled={loading}>{loading ? 'Loading...' : mode === 'login' ? 'Sign In' : 'Sign Up'}</button>
+        </form>
+        {error && <p style={{ color: '#e74c3c', fontSize: '0.85rem', marginTop: '1rem', textAlign: 'center' }}>{error}</p>}
+      </div>
+    </div>
   )
 }
 
@@ -113,145 +114,146 @@ function AppShell() {
   ]
 
   return (
-    &lt;div style={S.page}&gt;
-      &lt;header style={S.hdr}&gt;
-        &lt;Link to="/feed" style={S.logo}&gt;GOLDEN ELITE&lt;/Link&gt;
-        &lt;nav style={S.nav}&gt;
-          {navItems.map(n =&gt; (
-            &lt;Link key={n.path} to={n.path} style={{ ...S.navLink, ...(location.pathname === n.path ? { color: '#d4af37' } : {}) }}&gt;{n.label}&lt;/Link&gt;
+    <div style={S.page}>
+      <header style={S.hdr}>
+        <Link to="/feed" style={S.logo}>GOLDEN ELITE</Link>
+        <nav style={S.nav}>
+          {navItems.map(n => (
+            <Link key={n.path} to={n.path} style={{ ...S.navLink, ...(location.pathname === n.path ? { color: '#d4af37' } : {}) }}>{n.label}</Link>
           ))}
-          {showAdmin &amp;&amp; role !== 'admin' &amp;&amp; (
-            &lt;button style={S.adminToggle} onClick={() =&gt; setAdminMode(!adminMode)}&gt;
+          {showAdmin && role !== 'admin' && (
+            <button style={S.adminToggle} onClick={() => setAdminMode(!adminMode)}>
               {adminMode ? 'Leave Preview' : 'Admin Preview'}
-            &lt;/button&gt;
+            </button>
           )}
-          &lt;span style={{ ...S.roleBadge, marginRight: '0.5rem' }}&gt;{role === 'admin' ? 'Admin' : role === 'lister' ? 'Lister' : 'Member'}&lt;/span&gt;
-          &lt;button style={S.btnOut} onClick={handleSignOut}&gt;Sign Out&lt;/button&gt;
-        &lt;/nav&gt;
-      &lt;/header&gt;
-      &lt;Routes&gt;
-        &lt;Route path="/feed" element={&lt;FeedPage /&gt;} /&gt;
-        &lt;Route path="/discover" element={&lt;DiscoverPage /&gt;} /&gt;
-        &lt;Route path="/lister/:id" element={&lt;ListerProfilePage /&gt;} /&gt;
-        &lt;Route path="/member" element={&lt;MemberDashboard /&gt;} /&gt;
-        &lt;Route path="/lister" element={&lt;ListerDashboard /&gt;} /&gt;
-        &lt;Route path="/admin" element={&lt;AdminDashboard /&gt;} /&gt;
-        &lt;Route path="/red-door" element={&lt;ComingSoonPage title="Red Door Room" /&gt;} /&gt;
-        &lt;Route path="*" element={&lt;Navigate to="/feed" /&gt;} /&gt;
-      &lt;/Routes&gt;
-      &lt;footer style={S.footer}&gt;&amp;copy; {new Date().getFullYear()} GOLDEN ELITE — Private Platform&lt;/footer&gt;
-    &lt;/div&gt;
+          <span style={{ ...S.roleBadge, marginRight: '0.5rem' }}>{role === 'admin' ? 'Admin' : role === 'lister' ? 'Lister' : 'Member'}</span>
+          <button style={S.btnOut} onClick={handleSignOut}>Sign Out</button>
+        </nav>
+      </header>
+      <Routes>
+        <Route path="/feed" element={<FeedPage />} />
+        <Route path="/discover" element={<DiscoverPage />} />
+        <Route path="/lister/:id" element={<ListerProfilePage />} />
+        <Route path="/member" element={<MemberDashboard />} />
+        <Route path="/lister" element={<ListerDashboard />} />
+        <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/red-door" element={<ComingSoonPage title="Red Door Room" />} />
+        <Route path="*" element={<Navigate to="/feed" />} />
+      </Routes>
+      <footer style={S.footer}>&copy; {new Date().getFullYear()} GOLDEN ELITE — Private Platform</footer>
+    </div>
   )
 }
 
 /* ───── Pages ───── */
 function FeedPage() {
   return (
-    &lt;div style={S.section}&gt;
-      &lt;h1 style={S.h1}&gt;Elite Feed&lt;/h1&gt;
-      &lt;div style={S.card}&gt;
-        &lt;p style={S.p}&gt;Welcome to your Elite Feed. Browse exclusive content and connect with the community.&lt;/p&gt;
-        &lt;p style={{ ...S.p, marginTop: '0.5rem', fontStyle: 'italic' }}&gt;No content available yet.&lt;/p&gt;
-      &lt;/div&gt;
-      &lt;div style={S.comingSoon}&gt;
-        &lt;h2 style={S.h2}&gt;Red Door Room&lt;/h2&gt;
-        &lt;p style={{ color: '#666' }}&gt;COMING SOON&lt;/p&gt;
-        &lt;p style={S.p}&gt;A premium experience is on its way. Stay tuned.&lt;/p&gt;
-      &lt;/div&gt;
-    &lt;/div&gt;
+    <div style={S.section}>
+      <h1 style={S.h1}>Elite Feed</h1>
+      <div style={S.card}>
+        <p style={S.p}>Welcome to your Elite Feed. Browse exclusive content and connect with the community.</p>
+        <p style={{ ...S.p, marginTop: '0.5rem', fontStyle: 'italic' }}>No content available yet.</p>
+      </div>
+      <div style={S.comingSoon}>
+        <h2 style={S.h2}>Red Door Room</h2>
+        <p style={{ color: '#666' }}>COMING SOON</p>
+        <p style={S.p}>A premium experience is on its way. Stay tuned.</p>
+      </div>
+    </div>
   )
 }
 
 function DiscoverPage() {
   return (
-    &lt;div style={S.section}&gt;
-      &lt;h1 style={S.h1}&gt;Discover Elite Listers&lt;/h1&gt;
-      &lt;div style={S.card}&gt;
-        &lt;p style={S.p}&gt;Browse verified Elite Listers in the community.&lt;/p&gt;
-        &lt;p style={{ ...S.p, fontStyle: 'italic', marginTop: '0.5rem' }}&gt;No listers available yet.&lt;/p&gt;
-      &lt;/div&gt;
-    &lt;/div&gt;
+    <div style={S.section}>
+      <h1 style={S.h1}>Discover Elite Listers</h1>
+      <div style={S.card}>
+        <p style={S.p}>Browse verified Elite Listers in the community.</p>
+        <p style={{ ...S.p, fontStyle: 'italic', marginTop: '0.5rem' }}>No listers available yet.</p>
+      </div>
+    </div>
   )
 }
 
 function ListerProfilePage() {
   const { id } = { id: 'lister-001' }
   return (
-    &lt;div style={S.section}&gt;
-      &lt;h1 style={S.h1}&gt;Lister Profile&lt;/h1&gt;
-      &lt;div style={S.card}&gt;
-        &lt;p style={S.p}&gt;Profile page for Lister {id}.&lt;/p&gt;
-        &lt;p style={{ ...S.p, fontStyle: 'italic', marginTop: '0.5rem' }}&gt;Profile details will appear when data is available.&lt;/p&gt;
-      &lt;/div&gt;
-    &lt;/div&gt;
+    <div style={S.section}>
+      <h1 style={S.h1}>Lister Profile</h1>
+      <div style={S.card}>
+        <p style={S.p}>Profile page for Lister {id}.</p>
+        <p style={{ ...S.p, fontStyle: 'italic', marginTop: '0.5rem' }}>Profile details will appear when data is available.</p>
+      </div>
+    </div>
   )
 }
 
 function MemberDashboard() {
   return (
-    &lt;div style={S.section}&gt;
-      &lt;h1 style={S.h1}&gt;Member Dashboard&lt;/h1&gt;
-      &lt;div style={S.card}&gt;
-        &lt;h2 style={S.h2}&gt;Membership Prices&lt;/h2&gt;
-        &lt;div style={S.grid}&gt;
-          &lt;div style={S.priceCard}&gt;&lt;p style={{ color: '#888', fontSize: '0.8rem' }}&gt;Daily&lt;/p&gt;&lt;p style={S.price}&gt;R39&lt;/p&gt;&lt;/div&gt;
-          &lt;div style={S.priceCard}&gt;&lt;p style={{ color: '#888', fontSize: '0.8rem' }}&gt;Weekly&lt;/p&gt;&lt;p style={S.price}&gt;R99&lt;/p&gt;&lt;/div&gt;
-          &lt;div style={S.priceCard}&gt;&lt;p style={{ color: '#888', fontSize: '0.8rem' }}&gt;Monthly&lt;/p&gt;&lt;p style={S.price}&gt;R159&lt;/p&gt;&lt;/div&gt;
-          &lt;div style={S.priceCard}&gt;&lt;p style={{ color: '#888', fontSize: '0.8rem' }}&gt;Yearly&lt;/p&gt;&lt;p style={S.price}&gt;R1,359&lt;/p&gt;&lt;/div&gt;
-        &lt;/div&gt;
-      &lt;/div&gt;
-    &lt;/div&gt;
+    <div style={S.section}>
+      <h1 style={S.h1}>Member Dashboard</h1>
+      <div style={S.card}>
+        <h2 style={S.h2}>Membership Prices</h2>
+        <div style={S.grid}>
+          <div style={S.priceCard}><p style={{ color: '#888', fontSize: '0.8rem' }}>Daily</p><p style={S.price}>R39</p></div>
+          <div style={S.priceCard}><p style={{ color: '#888', fontSize: '0.8rem' }}>Weekly</p><p style={S.price}>R99</p></div>
+          <div style={S.priceCard}><p style={{ color: '#888', fontSize: '0.8rem' }}>Monthly</p><p style={S.price}>R159</p></div>
+          <div style={S.priceCard}><p style={{ color: '#888', fontSize: '0.8rem' }}>Yearly</p><p style={S.price}>R1,359</p></div>
+        </div>
+      </div>
+    </div>
   )
 }
 
 function ListerDashboard() {
   return (
- &lt;div style={S.section}&gt;
- &lt;h1 style={S.h1}&gt;Lister Dashboard&lt;/h1&gt;
- &lt;div style={S.card}&gt;
- &lt;h2 style={S.h2}&gt;Lister Fee Information (Display Only)&lt;/h2&gt;
- &lt;div style={S.grid}&gt;
- &lt;div style={S.priceCard}&gt;&lt;p style={{ color: '#888', fontSize: '0.8rem' }}&gt;Content-only&lt;/p&gt;&lt;p style={S.price}&gt;Free&lt;/p&gt;&lt;p style={{ color: '#666', fontSize: '0.75rem' }}&gt;Content-only free&lt;/p&gt;&lt;/div&gt;
- &lt;div style={S.priceCard}&gt;&lt;p style={{ color: '#888', fontSize: '0.8rem' }}&gt;Service Lister&lt;/p&gt;&lt;p style={S.price}&gt;R200/mo&lt;/p&gt;&lt;p style={{ color: '#666', fontSize: '0.75rem' }}&gt;First month free&lt;/p&gt;&lt;/div&gt;
- &lt;div style={S.priceCard}&gt;&lt;p style={{ color: '#888', fontSize: '0.8rem' }}&gt;Services + Content&lt;/p&gt;&lt;p style={S.price}&gt;R200/mo&lt;/p&gt;&lt;/div&gt;
- &lt;/div&gt;
- &lt;/div&gt;
- &lt;/div&gt;
+ <div style={S.section}>
+ <h1 style={S.h1}>Lister Dashboard</h1>
+ <div style={S.card}>
+ <h2 style={S.h2}>Lister Fee Information (Display Only)</h2>
+ <div style={S.grid}>
+ <div style={S.priceCard}><p style={{ color: '#888', fontSize: '0.8rem' }}>Content-only</p><p style={S.price}>Free</p><p style={{ color: '#666', fontSize: '0.75rem' }}>Content-only free</p></div>
+ <div style={S.priceCard}><p style={{ color: '#888', fontSize: '0.8rem' }}>Service Lister</p><p style={S.price}>R200/mo</p><p style={{ color: '#666', fontSize: '0.75rem' }}>First month free</p></div>
+ <div style={S.priceCard}><p style={{ color: '#888', fontSize: '0.8rem' }}>Services + Content</p><p style={S.price}>R200/mo</p></div>
+ </div>
+ </div>
+ </div>
   )
 }
 
 function AdminDashboard() {
   return (
- &lt;div style={S.section}&gt;
- &lt;h1 style={S.h1}&gt;Admin Dashboard&lt;/h1&gt;
- &lt;div style={S.card}&gt;
- &lt;p style={S.p}&gt;Admin controls panel. User management and platform settings will appear here.&lt;/p&gt;
- &lt;p style={{ ...S.p, fontStyle: 'italic', marginTop: '0.5rem' }}&gt;No data available yet.&lt;/p&gt;
- &lt;/div&gt;
- &lt;/div&gt;
+ <div style={S.section}>
+ <h1 style={S.h1}>Admin Dashboard</h1>
+ <div style={S.card}>
+ <p style={S.p}>Admin controls panel. User management and platform settings will appear here.</p>
+ <p style={{ ...S.p, fontStyle: 'italic', marginTop: '0.5rem' }}>No data available yet.</p>
+ </div>
+ </div>
   )
 }
 
 function ComingSoonPage({ title }) {
   return (
- &lt;div style={S.section}&gt;
- &lt;h1 style={S.h1}&gt;{title}&lt;/h1&gt;
- &lt;div style={S.comingSoon}&gt;
- &lt;h2 style={S.h2}&gt;COMING SOON&lt;/h2&gt;
- &lt;p style={S.p}&gt;This section is under development. No payment actions are available.&lt;/p&gt;
- &lt;/div&gt;
- &lt;/div&gt;
+ <div style={S.section}>
+ <h1 style={S.h1}>{title}</h1>
+ <div style={S.comingSoon}>
+ <h2 style={S.h2}>COMING SOON</h2>
+ <p style={S.p}>This section is under development. No payment actions are available.</p>
+ </div>
+ </div>
   )
 }
 
 /* ───── Root App ───── */
 export default function App() {
   return (
-    &lt;BrowserRouter&gt;
-      &lt;Routes&gt;
- &lt;Route path="/login" element={&lt;AuthPages /&gt;} /&gt;
- &lt;Route path="/*" element={&lt;AppShell /&gt;} /&gt;
- &lt;/Routes&gt;
- &lt;/BrowserRouter&gt;
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/login" element={<AuthPages />} />
+        <Route path="/*" element={<AppShell />} />
+      </Routes>
+    </BrowserRouter>
   )
-  }
+}
