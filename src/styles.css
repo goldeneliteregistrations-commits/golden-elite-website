@@ -91,3 +91,63 @@ button {
     font-size: 13px;
   }
 }
+
+
+/* GOLDEN ELITE public landing page */
+.ge-home{--ge-bg:#090909;--ge-panel:#11110f;--ge-gold:#c9a96a;--ge-gold-light:#e8d3a1;--ge-text:#f3f0e8;--ge-muted:#aaa59a;background:var(--ge-bg);color:var(--ge-text);min-height:100vh;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.ge-home a{color:inherit;text-decoration:none}
+.ge-nav{height:82px;max-width:1240px;margin:auto;padding:0 34px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #28251f;position:relative;z-index:2}
+.ge-brand{display:flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.18em;font-weight:500}
+.ge-brand b{color:var(--ge-gold);font-weight:700}
+.ge-brand-mark{width:38px;height:38px;border:1px solid var(--ge-gold);border-radius:50%;display:grid;place-items:center;color:var(--ge-gold);font-family:Georgia,serif;font-size:13px;letter-spacing:0}
+.ge-nav nav{display:flex;gap:30px;color:#c0bbb0;font-size:12px}
+.ge-nav nav a:hover,.ge-footer a:hover{color:var(--ge-gold-light)}
+.ge-nav-login{border:1px solid #78633d;padding:10px 19px;color:var(--ge-gold-light)!important;font-size:12px;letter-spacing:.08em}
+.ge-hero{max-width:1240px;min-height:620px;margin:auto;padding:100px 7.5%;display:grid;grid-template-columns:1.25fr .75fr;align-items:center;gap:50px;position:relative;overflow:hidden}
+.ge-hero-glow{position:absolute;width:560px;height:560px;border-radius:50%;right:2%;top:6%;background:radial-gradient(circle,rgba(177,139,71,.13),rgba(9,9,9,0) 68%);pointer-events:none}
+.ge-hero-copy,.ge-hero-panel{position:relative;z-index:1}
+.ge-eyebrow{font-size:10px;letter-spacing:.28em;color:var(--ge-gold);font-weight:600;margin:0 0 22px}
+.ge-hero h1,.ge-section h2,.ge-membership h2,.ge-listers h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(44px,6vw,76px);line-height:1.08;letter-spacing:-.035em;margin:0 0 24px}
+.ge-hero h1 em,.ge-section h2 em,.ge-membership h2 em,.ge-listers h2 em{color:var(--ge-gold);font-weight:400}
+.ge-lead{max-width:550px;color:#c0bbb0;font-size:16px;line-height:1.9}
+.ge-actions{display:flex;gap:14px;flex-wrap:wrap;margin:34px 0 22px}
+.ge-button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;transition:all .2s}
+.ge-button-gold{background:var(--ge-gold);color:#111!important;border:1px solid var(--ge-gold)}
+.ge-button-gold:hover{background:var(--ge-gold-light)}
+.ge-button-outline{border:1px solid #665638;color:var(--ge-gold-light)!important}
+.ge-button-outline:hover{border-color:var(--ge-gold);background:#17140e}
+.ge-note{color:#777268;font-size:11px;line-height:1.7;max-width:520px}
+.ge-hero-panel{min-height:340px;border:1px solid #3c3324;background:linear-gradient(145deg,rgba(35,30,21,.86),rgba(13,13,12,.92));display:flex;flex-direction:column;justify-content:space-between;padding:34px;box-shadow:0 24px 90px #000}
+.ge-panel-line{height:1px;background:linear-gradient(90deg,var(--ge-gold),transparent);width:70%}
+.ge-panel-small,.ge-panel-foot{font-size:9px;letter-spacing:.28em;color:#a99978}
+.ge-panel-title{font-family:Georgia,serif;font-size:clamp(32px,4vw,50px);line-height:1.12;letter-spacing:.06em;color:#e9dfc9}
+.ge-panel-title strong{color:var(--ge-gold);font-weight:400}
+.ge-section{max-width:1100px;margin:auto;padding:105px 38px}
+.ge-section-heading{max-width:650px}
+.ge-section h2,.ge-membership h2,.ge-listers h2{font-size:clamp(38px,4.5vw,58px)}
+.ge-muted{color:var(--ge-muted);font-size:14px;line-height:1.9;max-width:580px}
+.ge-feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:52px}
+.ge-feature{border:1px solid #29261f;background:#0e0e0d;padding:30px;min-height:190px}
+.ge-feature-number{font-family:Georgia,serif;color:var(--ge-gold);font-size:14px}
+.ge-feature h3{font-family:Georgia,serif;font-size:23px;font-weight:400;margin:26px 0 10px}
+.ge-feature p{font-size:12px;line-height:1.8;color:var(--ge-muted)}
+.ge-membership{background:#11110f;border-top:1px solid #29261f;border-bottom:1px solid #29261f;padding:90px max(38px,calc((100vw - 1100px)/2));display:grid;grid-template-columns:.8fr 1.2fr;gap:55px;align-items:center}
+.ge-price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.ge-price-grid article{border:1px solid #353027;padding:25px 18px;display:flex;flex-direction:column;gap:12px;min-height:145px}
+.ge-price-grid article span{font-size:9px;letter-spacing:.18em;color:#aaa08c}
+.ge-price-grid article strong{font-family:Georgia,serif;font-size:34px;font-weight:400;color:var(--ge-gold-light)}
+.ge-price-grid article small{font-size:10px;color:#8d887e}
+.ge-price-grid .ge-price-featured{border-color:#9b7d49;background:#19160f}
+.ge-listers{max-width:1100px;margin:auto;padding:105px 38px}
+.ge-lister-detail{display:flex;align-items:center;gap:28px;margin:32px 0}
+.ge-lister-detail div:not(.ge-detail-divider){display:flex;flex-direction:column;gap:5px}
+.ge-lister-detail strong{font-family:Georgia,serif;font-size:24px;font-weight:400;color:var(--ge-gold-light)}
+.ge-lister-detail span{font-size:10px;letter-spacing:.12em;color:#8e887c;text-transform:uppercase}
+.ge-detail-divider{height:42px;width:1px;background:#50432e}
+.ge-red-door{margin:0 38px 90px;padding:65px 24px;text-align:center;border:1px solid #51432c;background:radial-gradient(ellipse at center,#211b11 0%,#0d0d0c 68%)}
+.ge-red-door h2{font-family:Georgia,serif;font-size:clamp(30px,4vw,48px);font-weight:400;letter-spacing:.12em;margin:0 0 14px;color:#e6dcc6}
+.ge-coming{display:inline-block;color:var(--ge-gold);font-size:10px;letter-spacing:.22em;border-top:1px solid #665638;border-bottom:1px solid #665638;padding:9px 16px}
+.ge-red-door p:last-child{color:#9e978a;font-size:12px;margin-top:20px}
+.ge-footer{border-top:1px solid #29261f;padding:32px 38px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;color:#827d73;font-size:10px}
+.ge-footer small{width:100%;color:#68645c}
+@media(max-width:760px){.ge-nav{height:auto;min-height:72px;padding:15px 20px;gap:14px;flex-wrap:wrap}.ge-nav nav{order:3;width:100%;justify-content:space-between;gap:12px;padding-top:8px}.ge-nav nav a{font-size:10px}.ge-hero{min-height:0;padding:75px 25px 65px;grid-template-columns:1fr;gap:35px}.ge-hero-panel{min-height:230px}.ge-section{padding:75px 25px}.ge-feature-grid{grid-template-columns:1fr}.ge-membership{padding:75px 25px;grid-template-columns:1fr;gap:35px}.ge-price-grid{grid-template-columns:1fr}.ge-price-grid article{min-height:0}.ge-listers{padding:75px 25px}.ge-red-door{margin:0 20px 65px;padding:50px 15px}.ge-footer{padding:28px 22px;flex-direction:column;align-items:flex-start}}
