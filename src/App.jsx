@@ -30,27 +30,23 @@ const S = {
 
 /* ───── AuthPages ───── */
 function AuthPages() {
-  const [mode, setMode] = useState('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const navigate = useNavigate()
+  const location = useLocation()
+  const requestedRole = new URLSearchParams(location.search).get('role')
+  const loginTitle = requestedRole === 'lister' ? 'ELITE LISTER LOGIN' : 'MEMBER LOGIN'
 
   async function handleAuth(e) {
     e.preventDefault()
     setLoading(true)
     setError('')
     try {
-      if (mode === 'login') {
-        const { error } = await supabase.auth.signInWithPassword({ email, password })
-        if (error) throw error
-        navigate('/feed')
-      } else {
-        const { error } = await supabase.auth.signUp({ email, password })
-        if (error) throw error
-        setError('Check your email for the confirmation link.')
-      }
+      const { error } = await supabase.auth.signInWithPassword({ email, password })
+      if (error) throw error
+      navigate('/feed')
     } catch (err) {
       setError(err.message)
     } finally { setLoading(false) }
@@ -58,17 +54,16 @@ function AuthPages() {
 
   return (
     <div style={{ ...S.page, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ ...S.card, width: 380, maxWidth: '90vw' }}>
-        <h1 style={{ ...S.h1, textAlign: 'center', marginBottom: '1.5rem' }}>GOLDEN ELITE</h1>
-        <button style={{ ...S.btnOut, width: '100%', marginBottom: '1rem' }} onClick={() => setMode(mode === 'login' ? 'signup' : 'login')}>
-          {mode === 'login' ? 'Create an account' : 'Already have an account? Sign in'}
-        </button>
+      <div style={{ ...S.card, width: 400, maxWidth: '90vw' }}>
+        <p style={{ color: '#b99a61', textAlign: 'center', letterSpacing: '.2em', fontSize: '.68rem', marginBottom: '.8rem' }}>PRIVATE • PREMIUM • EXCLUSIVE</p>
+        <h1 style={{ ...S.h1, textAlign: 'center', marginBottom: '1.5rem' }}> {loginTitle} </h1>
         <form onSubmit={handleAuth}>
-          <input style={S.input} type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required />
-          <input style={S.input} type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} required />
-          <button style={{ ...S.btn, width: '100%' }} disabled={loading}>{loading ? 'Loading...' : mode === 'login' ? 'Sign In' : 'Sign Up'}</button>
+          <input style={S.input} type="email" placeholder="Email address" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="username" />
+          <input style={S.input} type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} required autoComplete="current-password" />
+          <button style={{ ...S.btn, width: '100%' }} disabled={loading}>{loading ? 'Signing in...' : 'Sign In'}</button>
         </form>
         {error && <p style={{ color: '#e74c3c', fontSize: '0.85rem', marginTop: '1rem', textAlign: 'center' }}>{error}</p>}
+        <p style={{ textAlign: 'center', marginTop: '1.2rem' }}><Link to="/" style={{ color: '#b99a61', fontSize: '.8rem' }}>Back to GOLDEN ELITE</Link></p>
       </div>
     </div>
   )
